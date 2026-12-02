@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gallische Wacht</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= DORF / HAUPTMENÜ ================= -->
+  <section id="screen-menu" class="screen active">
+    <header class="hub-head">
+      <div class="brand">
+        <h1>Gallische Wacht</h1>
+        <p>Ein kleines Dorf. Ein großes Imperium. Verteidige deine Heimat gegen die Legionen Roms!</p>
+      </div>
+      <div class="hub-stats">
+        <div class="stat">
+          <span class="label">Dorfstufe</span>
+          <strong id="hub-dorf">1</strong>
+          <div class="xpbar"><div id="hub-xpfill"></div></div>
+          <small id="hub-xptext"></small>
+        </div>
+        <div class="stat">
+          <span class="label">Münzen</span>
+          <strong><span class="ico">💰</span> <span id="hub-coins">0</span></strong>
+          <small>für den Dorf-Ausbau</small>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="levels">⚔️ Feldzüge</button>
+      <button class="tab-btn" data-tab="village">🏠 Dorf ausbauen</button>
+      <button class="tab-btn" data-tab="units">🛡️ Krieger</button>
+      <button class="tab-btn" data-tab="enemies">🦅 Die Römer</button>
+    </nav>
+
+    <main class="hub-main">
+      <div class="tab active" id="tab-levels">
+        <p class="tab-intro">Wähle einen Feldzug. Jeder Sieg schaltet den nächsten frei. Spiele alte Feldzüge erneut, um Erfahrung und Münzen zu sammeln und dein Dorf zu stärken.</p>
+        <div class="level-grid" id="level-grid"></div>
+      </div>
+      <div class="tab" id="tab-village">
+        <canvas id="village-canvas" width="900" height="220"></canvas>
+        <p class="tab-intro">Investiere deine Münzen in dauerhafte Verbesserungen. Höhere Ausbaustufen erfordern eine höhere Dorfstufe – sammle Erfahrung, indem du Römer besiegst.</p>
+        <div class="upgrade-grid" id="upgrade-grid"></div>
+      </div>
+      <div class="tab" id="tab-units">
+        <p class="tab-intro">Neue Krieger schließen sich deinem Dorf an, sobald es wächst. Stufe 4 eines Kriegers erfordert Dorfstufe 6.</p>
+        <div class="card-grid" id="unit-grid"></div>
+        <h2 class="sub-head">Fähigkeiten</h2>
+        <div class="card-grid" id="ability-grid"></div>
+      </div>
+      <div class="tab" id="tab-enemies">
+        <p class="tab-intro">Kenne deinen Feind! Gepanzerte Einheiten nehmen weniger Schaden von Speeren, Pfeilen und Steinen – Druiden-Magie durchdringt jede Rüstung.</p>
+        <div class="card-grid" id="enemy-grid"></div>
+      </div>
+    </main>
+
+    <footer class="hub-foot">
+      <button class="btn ghost" id="btn-help">📜 Anleitung</button>
+      <button class="btn ghost danger" id="btn-reset">Spielstand zurücksetzen</button>
+    </footer>
+  </section>
+
+  <!-- ================= MISSION ================= -->
+  <section id="screen-game" class="screen">
+    <div class="topbar">
+      <button class="btn small" id="btn-leave">← Dorf</button>
+      <div class="lvl-name" id="g-level"></div>
+      <div class="hud">
+        <span class="hud-item" title="Leben des Dorfes">❤️ <b id="g-lives"></b></span>
+        <span class="hud-item gold" title="Gold für Krieger & Ausbau in dieser Mission">🪙 <b id="g-gold"></b></span>
+        <span class="hud-item" title="Welle">⚔️ <b id="g-wave"></b></span>
+        <span class="hud-item xp" title="Gesammelte Erfahrung">✨ <b id="g-xp"></b></span>
+        <span class="hud-item coins" title="Gesammelte Münzen für das Dorf">💰 <b id="g-coins"></b></span>
+      </div>
+      <div class="controls">
+        <button class="btn small" id="btn-pause" title="Pause (P)">⏸</button>
+        <button class="btn small" id="btn-speed" title="Geschwindigkeit (F)">1×</button>
+      </div>
+    </div>
+
+    <div class="game-layout">
+      <div class="board-wrap">
+        <canvas id="board"></canvas>
+        <div id="toast"></div>
+        <div id="pause-overlay" class="hidden">Pausiert</div>
+      </div>
+      <aside class="sidebar">
+        <div class="panel">
+          <button class="btn primary wide" id="btn-wave">Welle starten</button>
+          <label class="check"><input type="checkbox" id="chk-auto" /> Wellen automatisch starten</label>
+          <div class="wave-preview" id="wave-preview"></div>
+        </div>
+        <div class="panel">
+          <h3>Krieger anwerben</h3>
+          <div class="build-list" id="build-list"></div>
+        </div>
+        <div class="panel" id="sel-panel"></div>
+        <div class="panel">
+          <h3>Fähigkeiten</h3>
+          <div class="ability-list" id="ability-list"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div id="modal" class="modal hidden"><div class="modal-box" id="modal-box"></div></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/save.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

@@ -282,8 +282,8 @@ class Game {
     return next ? Math.round(next.cost * this.mods.costMult) : null;
   }
   canUpgradeLevel(t) {
-    if (t.level + 1 >= TOWERS[t.type].levels.length) return { ok: false, reason: 'Maximale Stufe' };
-    if (t.level + 1 === 3 && this.mods.dorfLevel < MAX_LEVEL_DORF_REQ) return { ok: false, reason: `Benötigt Dorfstufe ${MAX_LEVEL_DORF_REQ}` };
+    if (t.level + 1 >= TOWERS[t.type].levels.length) return { ok: false, reason: tr('maxLevel') };
+    if (t.level + 1 === 3 && this.mods.dorfLevel < MAX_LEVEL_DORF_REQ) return { ok: false, reason: tr('needsDorf', { n: MAX_LEVEL_DORF_REQ }) };
     return { ok: true };
   }
   towerUnlocked(type) { return this.mods.dorfLevel >= TOWERS[type].unlock; }
@@ -325,7 +325,7 @@ class Game {
   placeTower(type, c, r) {
     if (!this.canBuild(c, r) || !this.towerUnlocked(type)) return false;
     const cost = this.buildCost(type);
-    if (this.gold < cost) { this.flash('Nicht genug Gold!'); return false; }
+    if (this.gold < cost) { this.flash(tr('notEnoughGold')); return false; }
     this.gold -= cost;
     const t = {
       id: this.nextId++, type, level: 0, c, r, x: c * TILE + TILE / 2, y: r * TILE + TILE / 2,
@@ -342,13 +342,13 @@ class Game {
     const chk = this.canUpgradeLevel(t);
     if (!chk.ok) { this.flash(chk.reason); return false; }
     const cost = this.upgradeCost(t);
-    if (this.gold < cost) { this.flash('Nicht genug Gold!'); return false; }
+    if (this.gold < cost) { this.flash(tr('notEnoughGold')); return false; }
     this.gold -= cost;
     t.level++;
     t.invested += cost;
     this.recalcBuffs();
     this.addEffect('boom', t.x, t.y, { r: 30, color: 'rgba(242,201,76,', life: 0.45 });
-    this.addFloater(t.x, t.y - 20, 'Stufe ' + (t.level + 1) + '!', '#f2c94c');
+    this.addFloater(t.x, t.y - 20, tr('levelUpFloat', { n: t.level + 1 }), '#f2c94c');
     return true;
   }
 
@@ -377,7 +377,7 @@ class Game {
     if (early) {
       const bonus = Math.round((10 + this.wave * 2) * this.goldMult);
       this.gold += bonus;
-      this.flash(`Früher Angriff: +${bonus} Gold`);
+      this.flash(tr('earlyAttack', { n: bonus }));
     }
     this.nextWaveInfo = this.wave < this.totalWaves ? generateWave(this.levelIdx, this.wave + 1) : null;
     this.hooks.onWave && this.hooks.onWave(this.wave);
@@ -392,14 +392,14 @@ class Game {
     if (key === 'potion') {
       a.active = def.duration;
       this.towers.forEach(t => this.addEffect('boom', t.x, t.y, { r: 28, color: 'rgba(120,255,120,', life: 0.6 }));
-      this.flash('Kräutertrank! Die Krieger sind gestärkt!');
+      this.flash(tr('potionUsed'));
     } else if (key === 'boars') {
       const dmg = 40 * this.L.hpMult * this.mods.boarMult;
       this.paths.forEach(p => {
         const hit = new Set();
         for (let i = 0; i < 4; i++) this.boars.push({ path: p, d: p.len + i * 26, speed: 6.5 * TILE, dmg, hit: new Set(), groupHit: hit, x: 0, y: 0, angle: 0 });
       });
-      this.flash('Wildschwein-Ansturm!');
+      this.flash(tr('boarsUsed'));
     }
     return true;
   }
@@ -442,7 +442,7 @@ class Game {
     this.kills++;
     if (tower) tower.kills++;
     this.addFloater(e.x, e.y - 12, '+' + gold, '#f2c94c');
-    if (def.boss) this.addFloater(e.x, e.y - 30, `+${Math.round(def.coins * this.rewardMult)} Münzen`, '#ffe9a8');
+    if (def.boss) this.addFloater(e.x, e.y - 30, tr('coinsFloat', { n: Math.round(def.coins * this.rewardMult) }), '#ffe9a8');
     this.addEffect('puff', e.x, e.y, { life: 0.5, r: def.boss ? 30 : 14 });
   }
 
@@ -481,7 +481,7 @@ class Game {
       if (this.wave >= this.totalWaves) return this.finish(true);
       const bonus = Math.round((15 + 4 * this.wave) * this.goldMult);
       this.gold += bonus;
-      this.flash(`Welle ${this.wave} abgewehrt! +${bonus} Gold`);
+      this.flash(tr('waveCleared', { n: this.wave, bonus }));
     }
   }
 
@@ -497,7 +497,7 @@ class Game {
         this.lives = Math.max(0, this.lives - e.def.lives);
         const v = this.villagePos[0];
         this.addEffect('boom', v.x, v.y, { r: 40, color: 'rgba(255,60,40,', life: 0.5 });
-        this.flash(`${e.def.name} hat das Dorf erreicht! −${e.def.lives} Leben`);
+        this.flash(tr('reachedVillage', { name: e.def.name, n: e.def.lives }));
         continue;
       }
       const pos = e.path.posAt(e.d);
@@ -682,7 +682,7 @@ class Game {
       if (this.canBuild(c, r)) {
         const t = this.placeTower(this.buildType, c, r);
         if (t && !ev.shiftKey) { this.buildType = null; this.selected = t; }
-      } else this.flash('Hier kann nicht gebaut werden.');
+      } else this.flash(tr('cantBuild'));
     } else {
       this.buildType = null;
       this.selected = existing;

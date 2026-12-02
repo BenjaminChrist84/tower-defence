@@ -1,31 +1,41 @@
-# Gallische Wacht – Tower Defence
+# Gallic Watch – Tower Defence
 
-Ein Browser-Tower-Defence im Stil des Römischen Reiches: Du verteidigst ein gallisches Dorf gegen die Legionen Roms.
+A browser tower defence game set in the age of the Roman Empire: you defend a Gallic village against the legions of Rome.
 
-**Starten:** `index.html` im Browser öffnen. Es gibt keinen Build-Schritt und keine Abhängigkeiten.
-Der Spielstand wird im `localStorage` gespeichert.
+**▶ Play online:** https://benjaminchrist84.github.io/tower-defence/
 
-## Spielprinzip
-- **8 Feldzüge** (Level) mit 5 bis 15 Wellen, jeweils eigener Karte und eigenen Gegnertypen. Ab Feldzug 5 gibt es Bosse.
-- **In der Mission:** Für besiegte Römer und abgewehrte Wellen gibt es 🪙 Gold. Damit wirbst du Krieger an, rüstest sie auf (4 Stufen) oder entlässt sie wieder.
-- **Hochpowern:** Jeder besiegte Römer bringt ✨ Erfahrung und 💰 Münzen fürs Dorf, auch bei einer Niederlage.
-  - Die **Erfahrung** erhöht die Dorfstufe. Sie schaltet neue Krieger, Fähigkeiten und höhere Ausbaustufen frei.
-  - Mit **Münzen** baust du das Dorf aus: Schmiede, Schatzkammer, Palisade, Übungsplatz, Marktplatz, Zimmerei und Kräutergarten.
+**Run locally:** open `index.html` in your browser. There is no build step and there are no dependencies.
+Progress is saved in the browser's `localStorage`.
 
-## Steuerung
-| Taste | Aktion |
+**Languages:** English, German and Swedish. Switch with the buttons in the top right corner of the village menu. Your choice is remembered; on the first visit the browser language is used.
+
+## Gameplay
+- **8 campaigns** (levels) with 5 to 15 waves, each with its own map and enemy types. Bosses appear from campaign 5 onwards.
+- **During a mission:** defeating Romans and repelling waves earns you 🪙 gold. Use it to recruit warriors, upgrade them (4 levels) or dismiss them again.
+- **Powering up:** every defeated Roman grants ✨ experience and 💰 coins for the village, even if you lose.
+  - **Experience** raises the village level. It unlocks new warriors, abilities and higher upgrade tiers.
+  - **Coins** are spent on village buildings: Weaponsmith, Treasury, Palisade, Training Ground, Marketplace, Carpentry and Herb Garden.
+
+## Controls
+| Key | Action |
 |---|---|
-| `1`–`6` | Krieger zum Bauen wählen |
-| Klick | Bauen bzw. Krieger auswählen (`Shift`+Klick baut mehrere) |
-| `U` | Ausgewählten Krieger aufrüsten |
-| `Leertaste` | Nächste Welle starten |
-| `Q` / `W` | Kräutertrank / Wildschwein-Ansturm |
-| `P` / `F` | Pause / Spieltempo (1×, 2×, 3×) |
-| `Esc` / Rechtsklick | Auswahl aufheben |
+| `1`–`6` | Choose a warrior to build |
+| Click | Build or select a warrior (`Shift`+click builds several) |
+| `U` | Upgrade the selected warrior |
+| `Space` | Start the next wave |
+| `Q` / `W` | Herbal Potion / Boar Stampede |
+| `P` / `F` | Pause / game speed (1×, 2×, 3×) |
+| `Esc` / right-click | Clear selection |
 
-## Struktur
-- `js/data.js`: Krieger, Römer, Level, Dorf-Ausbau und Balancing-Werte
-- `js/save.js`: Spielstand und Modifikatoren aus dem Dorf-Ausbau
-- `js/sprites.js`: prozedurale Canvas-Grafiken
-- `js/game.js`: Spiel-Engine (Wellen, Pfade, Kampf, Rendering)
-- `js/ui.js`: Dorf-Menü, Mission-HUD und Dialoge
+## Structure
+- `js/i18n.js`: translations (German, English, Swedish) and language switching
+- `js/data.js`: warriors, Romans, levels, village upgrades and balancing values
+- `js/save.js`: save game and modifiers from village upgrades
+- `js/sprites.js`: procedural canvas graphics
+- `js/game.js`: game engine (waves, paths, combat, rendering)
+- `js/ui.js`: village menu, mission HUD and dialogs
+
+### Adding a language
+1. In `js/i18n.js`, add the language code to `LANGS` (e.g. `fr: 'FR'`).
+2. Add a block with all UI texts to `I18N` and the names/descriptions of units, enemies, levels, upgrades and abilities to `DATA_I18N`. Missing texts fall back to German.
+3. Add a button `<button data-lang="fr">FR</button>` to the `.lang-bar` in `index.html`.

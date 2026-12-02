@@ -14,76 +14,77 @@
 
   <!-- ================= DORF / HAUPTMENÜ ================= -->
   <section id="screen-menu" class="screen active">
+    <div class="lang-bar" role="group" data-i18n-title="langLabel">🌐 <button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="sv">SV</button></div>
     <header class="hub-head">
       <div class="brand">
-        <h1>Gallische Wacht</h1>
-        <p>Ein kleines Dorf. Ein großes Imperium. Verteidige deine Heimat gegen die Legionen Roms!</p>
+        <h1 data-i18n="title">Gallische Wacht</h1>
+        <p data-i18n="tagline">Ein kleines Dorf. Ein großes Imperium. Verteidige deine Heimat gegen die Legionen Roms!</p>
       </div>
       <div class="hub-stats">
         <div class="stat">
-          <span class="label">Dorfstufe</span>
+          <span class="label" data-i18n="dorfLevel">Dorfstufe</span>
           <strong id="hub-dorf">1</strong>
           <div class="xpbar"><div id="hub-xpfill"></div></div>
           <small id="hub-xptext"></small>
         </div>
         <div class="stat">
-          <span class="label">Münzen</span>
+          <span class="label" data-i18n="coins">Münzen</span>
           <strong><span class="ico">💰</span> <span id="hub-coins">0</span></strong>
-          <small>für den Dorf-Ausbau</small>
+          <small data-i18n="coinsHint">für den Dorf-Ausbau</small>
         </div>
       </div>
     </header>
 
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="levels">⚔️ Feldzüge</button>
-      <button class="tab-btn" data-tab="village">🏠 Dorf ausbauen</button>
-      <button class="tab-btn" data-tab="units">🛡️ Krieger</button>
-      <button class="tab-btn" data-tab="enemies">🦅 Die Römer</button>
+      <button class="tab-btn active" data-tab="levels" data-i18n="tabLevels">⚔️ Feldzüge</button>
+      <button class="tab-btn" data-tab="village" data-i18n="tabVillage">🏠 Dorf ausbauen</button>
+      <button class="tab-btn" data-tab="units" data-i18n="tabUnits">🛡️ Krieger</button>
+      <button class="tab-btn" data-tab="enemies" data-i18n="tabEnemies">🦅 Die Römer</button>
     </nav>
 
     <main class="hub-main">
       <div class="tab active" id="tab-levels">
-        <p class="tab-intro">Wähle einen Feldzug. Jeder Sieg schaltet den nächsten frei. Spiele alte Feldzüge erneut, um Erfahrung und Münzen zu sammeln und dein Dorf zu stärken.</p>
+        <p class="tab-intro" data-i18n="introLevels">Wähle einen Feldzug. Jeder Sieg schaltet den nächsten frei. Spiele alte Feldzüge erneut, um Erfahrung und Münzen zu sammeln und dein Dorf zu stärken.</p>
         <div class="level-grid" id="level-grid"></div>
       </div>
       <div class="tab" id="tab-village">
         <canvas id="village-canvas" width="900" height="220"></canvas>
-        <p class="tab-intro">Investiere deine Münzen in dauerhafte Verbesserungen. Höhere Ausbaustufen erfordern eine höhere Dorfstufe – sammle Erfahrung, indem du Römer besiegst.</p>
+        <p class="tab-intro" data-i18n="introVillage">Investiere deine Münzen in dauerhafte Verbesserungen. Höhere Ausbaustufen erfordern eine höhere Dorfstufe – sammle Erfahrung, indem du Römer besiegst.</p>
         <div class="upgrade-grid" id="upgrade-grid"></div>
       </div>
       <div class="tab" id="tab-units">
-        <p class="tab-intro">Neue Krieger schließen sich deinem Dorf an, sobald es wächst. Stufe 4 eines Kriegers erfordert Dorfstufe 6.</p>
+        <p class="tab-intro" data-i18n="introUnits">Neue Krieger schließen sich deinem Dorf an, sobald es wächst. Stufe 4 eines Kriegers erfordert Dorfstufe 6.</p>
         <div class="card-grid" id="unit-grid"></div>
-        <h2 class="sub-head">Fähigkeiten</h2>
+        <h2 class="sub-head" data-i18n="abilitiesHead">Fähigkeiten</h2>
         <div class="card-grid" id="ability-grid"></div>
       </div>
       <div class="tab" id="tab-enemies">
-        <p class="tab-intro">Kenne deinen Feind! Gepanzerte Einheiten nehmen weniger Schaden von Speeren, Pfeilen und Steinen – Druiden-Magie durchdringt jede Rüstung.</p>
+        <p class="tab-intro" data-i18n="introEnemies">Kenne deinen Feind! Gepanzerte Einheiten nehmen weniger Schaden von Speeren, Pfeilen und Steinen – Druiden-Magie durchdringt jede Rüstung.</p>
         <div class="card-grid" id="enemy-grid"></div>
       </div>
     </main>
 
     <footer class="hub-foot">
-      <button class="btn ghost" id="btn-help">📜 Anleitung</button>
-      <button class="btn ghost danger" id="btn-reset">Spielstand zurücksetzen</button>
+      <button class="btn ghost" id="btn-help" data-i18n="btnHelp">📜 Anleitung</button>
+      <button class="btn ghost danger" id="btn-reset" data-i18n="btnReset">Spielstand zurücksetzen</button>
     </footer>
   </section>
 
   <!-- ================= MISSION ================= -->
   <section id="screen-game" class="screen">
     <div class="topbar">
-      <button class="btn small" id="btn-leave">← Dorf</button>
+      <button class="btn small" id="btn-leave" data-i18n="btnLeave">← Dorf</button>
       <div class="lvl-name" id="g-level"></div>
       <div class="hud">
-        <span class="hud-item" title="Leben des Dorfes">❤️ <b id="g-lives"></b></span>
-        <span class="hud-item gold" title="Gold für Krieger & Ausbau in dieser Mission">🪙 <b id="g-gold"></b></span>
-        <span class="hud-item" title="Welle">⚔️ <b id="g-wave"></b></span>
-        <span class="hud-item xp" title="Gesammelte Erfahrung">✨ <b id="g-xp"></b></span>
-        <span class="hud-item coins" title="Gesammelte Münzen für das Dorf">💰 <b id="g-coins"></b></span>
+        <span class="hud-item" data-i18n-title="hudLives">❤️ <b id="g-lives"></b></span>
+        <span class="hud-item gold" data-i18n-title="hudGold">🪙 <b id="g-gold"></b></span>
+        <span class="hud-item" data-i18n-title="hudWave">⚔️ <b id="g-wave"></b></span>
+        <span class="hud-item xp" data-i18n-title="hudXp">✨ <b id="g-xp"></b></span>
+        <span class="hud-item coins" data-i18n-title="hudCoins">💰 <b id="g-coins"></b></span>
       </div>
       <div class="controls">
-        <button class="btn small" id="btn-pause" title="Pause (P)">⏸</button>
-        <button class="btn small" id="btn-speed" title="Geschwindigkeit (F)">1×</button>
+        <button class="btn small" id="btn-pause" data-i18n-title="pauseTitle">⏸</button>
+        <button class="btn small" id="btn-speed" data-i18n-title="speedTitle">1×</button>
       </div>
     </div>
 
@@ -91,21 +92,21 @@
       <div class="board-wrap">
         <canvas id="board"></canvas>
         <div id="toast"></div>
-        <div id="pause-overlay" class="hidden">Pausiert</div>
+        <div id="pause-overlay" class="hidden" data-i18n="paused">Pausiert</div>
       </div>
       <aside class="sidebar">
         <div class="panel">
           <button class="btn primary wide" id="btn-wave">Welle starten</button>
-          <label class="check"><input type="checkbox" id="chk-auto" /> Wellen automatisch starten</label>
+          <label class="check"><input type="checkbox" id="chk-auto" /> <span data-i18n="autoWave">Wellen automatisch starten</span></label>
           <div class="wave-preview" id="wave-preview"></div>
         </div>
         <div class="panel">
-          <h3>Krieger anwerben</h3>
+          <h3 data-i18n="recruit">Krieger anwerben</h3>
           <div class="build-list" id="build-list"></div>
         </div>
         <div class="panel" id="sel-panel"></div>
         <div class="panel">
-          <h3>Fähigkeiten</h3>
+          <h3 data-i18n="abilitiesHead">Fähigkeiten</h3>
           <div class="ability-list" id="ability-list"></div>
         </div>
       </aside>
@@ -115,6 +116,7 @@
   <div id="modal" class="modal hidden"><div class="modal-box" id="modal-box"></div></div>
 </div>
 
+<script src="js/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/save.js"></script>
 <script src="js/sprites.js"></script>

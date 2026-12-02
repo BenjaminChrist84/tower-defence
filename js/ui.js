@@ -3,9 +3,9 @@
 // ============================================================
 
 const $ = id => document.getElementById(id);
-const fmt = n => Math.floor(n).toLocaleString('de-DE');
+const fmt = n => Math.floor(n).toLocaleString(tr('locale'));
 const ABILITY_ICON = { potion: '🧪', boars: '🐗' };
-const MODE_LABELS = { first: 'Erster', last: 'Letzter', strong: 'Stärkster', close: 'Nächster' };
+const MODE_KEYS = { first: 'modeFirst', last: 'modeLast', strong: 'modeStrong', close: 'modeClose' };
 
 const UI = {
   game: null,
@@ -17,8 +17,10 @@ const UI = {
 
   init() {
     Save.load();
+    setLang(detectLang());
+    document.querySelectorAll('[data-lang]').forEach(b => (b.onclick = () => { setLang(b.dataset.lang); this.renderHub(); }));
     document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => this.showTab(b.dataset.tab)));
-    $('btn-reset').onclick = () => this.confirm('Spielstand zurücksetzen?', 'Alle Erfahrung, Münzen, Ausbauten und Sterne gehen verloren.', () => { Save.reset(); this.renderHub(); });
+    $('btn-reset').onclick = () => this.confirm(tr('resetTitle'), tr('resetText'), () => { Save.reset(); this.renderHub(); });
     $('btn-help').onclick = () => this.showHelp();
 
     // Mission-Steuerung
@@ -59,11 +61,11 @@ const UI = {
     $('hub-coins').textContent = fmt(d.coins);
     if (lvl >= MAX_DORF) {
       $('hub-xpfill').style.width = '100%';
-      $('hub-xptext').textContent = `${fmt(d.xp)} EP – Höchste Stufe!`;
+      $('hub-xptext').textContent = tr('xpMax', { xp: fmt(d.xp) });
     } else {
       const a = DORF_XP[lvl - 1], b = DORF_XP[lvl];
       $('hub-xpfill').style.width = ((d.xp - a) / (b - a)) * 100 + '%';
-      $('hub-xptext').textContent = `${fmt(d.xp)} / ${fmt(b)} EP bis Stufe ${lvl + 1}`;
+      $('hub-xptext').textContent = tr('xpNext', { xp: fmt(d.xp), next: fmt(b), lvl: lvl + 1 });
     }
     this.renderLevels();
     this.renderUpgrades();
@@ -94,20 +96,20 @@ const UI = {
       const stars = [1, 2, 3].map(s => `<span class="${(rec.stars || 0) >= s ? '' : 'off'}">★</span>`).join('');
       card.innerHTML = `
         <img src="${this.levelThumb(i)}" alt="" style="display:block;width:100%;border-bottom:3px solid #8a6a3c">
-        ${rec.completed ? '<span class="badge">Erobert</span>' : ''}
+        ${rec.completed ? `<span class="badge">${tr('conquered')}</span>` : ''}
         <div class="lc-body">
-          <div class="lc-num">FELDZUG ${['I','II','III','IV','V','VI','VII','VIII','IX','X'][i]}</div>
+          <div class="lc-num">${tr('campaignNum', { n: ['I','II','III','IV','V','VI','VII','VIII','IX','X'][i] })}</div>
           <h3>${L.name}</h3>
           <p class="lc-sub">${L.sub}</p>
           <div class="lc-meta">
-            <span>⚔️ ${L.waves} Wellen${L.boss ? ' · Boss' : ''}</span>
+            <span>⚔️ ${tr('waves', { n: L.waves })}${L.boss ? ' · ' + tr('boss') : ''}</span>
             <span class="stars">${stars}</span>
           </div>
-          <div class="lc-meta"><span class="rec ${dorf < L.rec ? 'warn' : ''}">Empfohlen: Dorfstufe ${L.rec}</span></div>
+          <div class="lc-meta"><span class="rec ${dorf < L.rec ? 'warn' : ''}">${tr('recommended', { n: L.rec })}</span></div>
         </div>
         ${unlocked ? '' : '<div class="lock">🔒</div>'}`;
       card.onclick = () => {
-        if (!unlocked) return this.toast2('Besiege zuerst den vorherigen Feldzug.');
+        if (!unlocked) return this.toast2(tr('levelLocked'));
         this.startMission(i);
       };
       grid.appendChild(card);
@@ -128,14 +130,14 @@ const UI = {
       card.className = 'card';
       const pips = UPGRADE_COSTS.map((_, k) => `<i class="${k < lvl ? 'on' : ''}"></i>`).join('');
       let btn;
-      if (max) btn = `<button class="btn" disabled>Voll ausgebaut</button>`;
-      else if (dorf < req) btn = `<button class="btn" disabled>Benötigt Dorfstufe ${req}</button>`;
-      else btn = `<button class="btn primary" ${Save.data.coins < cost ? 'disabled' : ''}>Ausbauen – 💰 ${cost}</button>`;
+      if (max) btn = `<button class="btn" disabled>${tr('maxedOut')}</button>`;
+      else if (dorf < req) btn = `<button class="btn" disabled>${tr('needsDorf', { n: req })}</button>`;
+      else btn = `<button class="btn primary" ${Save.data.coins < cost ? 'disabled' : ''}>${tr('build', { cost })}</button>`;
       card.innerHTML = `
         <div class="card-head"><div class="icon">${def.icon}</div>
           <div><h4>${def.name}</h4><div class="pips">${pips}</div></div></div>
         <p class="desc">${def.desc}</p>
-        <div class="meta">Aktuell: ${this.upgradeEffectText(key, lvl)}</div>
+        <div class="meta">${tr('current', { x: this.upgradeEffectText(key, lvl) })}</div>
         ${btn}`;
       const b = card.querySelector('button.primary');
       if (b) b.onclick = () => {
@@ -150,15 +152,15 @@ const UI = {
   },
 
   upgradeEffectText(key, lvl) {
-    if (!lvl) return 'keine Wirkung';
+    if (!lvl) return tr('noEffect');
     switch (key) {
-      case 'schmiede': return `+${lvl * 10} % Schaden`;
-      case 'schatz': return `+${lvl * 40} Startgold`;
-      case 'palisade': return `+${lvl * 4} Leben`;
-      case 'uebung': return `+${lvl * 6} % Reichweite`;
-      case 'markt': return `+${lvl * 10} % Gold`;
-      case 'zimmerei': return `−${lvl * 6} % Kosten`;
-      case 'kraeuter': return `−${lvl * 10} % Abklingzeit, +${lvl * 15} % Wildschwein-Schaden`;
+      case 'schmiede': return tr('effSchmiede', { n: lvl * 10 });
+      case 'schatz': return tr('effSchatz', { n: lvl * 40 });
+      case 'palisade': return tr('effPalisade', { n: lvl * 4 });
+      case 'uebung': return tr('effUebung', { n: lvl * 6 });
+      case 'markt': return tr('effMarkt', { n: lvl * 10 });
+      case 'zimmerei': return tr('effZimmerei', { n: lvl * 6 });
+      case 'kraeuter': return tr('effKraeuter', { n: lvl * 10, m: lvl * 15 });
     }
     return '';
   },
@@ -166,13 +168,13 @@ const UI = {
   towerStatsLine(type, lvl) {
     const s = TOWERS[type].levels[lvl];
     const parts = [];
-    if (s.dmg) parts.push(`Schaden <b>${s.dmg}</b>`);
-    if (s.rate) parts.push(`Tempo <b>${s.rate}/s</b>`);
-    parts.push(`Reichweite <b>${s.range}</b>`);
-    if (s.splash) parts.push(`Fläche <b>${s.splash}</b>`);
-    if (s.slow) parts.push(`Verlangsamung <b>${Math.round(s.slow * 100)} %</b>`);
-    if (s.burn) parts.push(`Brand <b>${s.burn}/s</b>`);
-    if (s.buff) parts.push(`Bonus <b>+${Math.round(s.buff * 100)} %</b>`);
+    if (s.dmg) parts.push(`${tr('statDmg')} <b>${s.dmg}</b>`);
+    if (s.rate) parts.push(`${tr('statRate')} <b>${s.rate}/s</b>`);
+    parts.push(`${tr('statRange')} <b>${s.range}</b>`);
+    if (s.splash) parts.push(`${tr('statSplash')} <b>${s.splash}</b>`);
+    if (s.slow) parts.push(`${tr('statSlow')} <b>${tr('pct', { n: Math.round(s.slow * 100) })}</b>`);
+    if (s.burn) parts.push(`${tr('statBurn')} <b>${s.burn}/s</b>`);
+    if (s.buff) parts.push(`${tr('statBonus')} <b>+${tr('pct', { n: Math.round(s.buff * 100) })}</b>`);
     return parts.map(p => `<span>${p}</span>`).join('');
   },
 
@@ -187,10 +189,10 @@ const UI = {
       card.className = 'card' + (locked ? ' locked' : '');
       card.innerHTML = `
         <div class="card-head"><div class="icon"></div>
-          <div><h4>${def.name}</h4><div class="meta">🪙 ${def.cost} Gold · ${def.dtype === 'magic' ? 'Magie' : def.dtype === 'fire' ? 'Feuer' : def.dtype === 'phys' ? 'Physisch' : 'Unterstützung'}</div></div></div>
+          <div><h4>${def.name}</h4><div class="meta">🪙 ${def.cost} ${tr('gold')} · ${tr(def.dtype === 'magic' ? 'dtMagic' : def.dtype === 'fire' ? 'dtFire' : def.dtype === 'phys' ? 'dtPhys' : 'dtSupport')}</div></div></div>
         <p class="desc">${def.desc}</p>
         <div class="statline">${this.towerStatsLine(type, 0)}</div>
-        ${locked ? `<div class="req">🔒 Freigeschaltet ab Dorfstufe ${def.unlock}</div>` : ''}`;
+        ${locked ? `<div class="req">${tr('unlockedAt', { n: def.unlock })}</div>` : ''}`;
       card.querySelector('.icon').appendChild(makeIcon(ctx => drawTower(ctx, type, locked ? 0 : 3, -Math.PI / 2, 0, 1)));
       grid.appendChild(card);
     });
@@ -201,8 +203,8 @@ const UI = {
       const locked = dorf < a.unlock;
       const card = document.createElement('div');
       card.className = 'card' + (locked ? ' locked' : '');
-      card.innerHTML = `<div class="card-head"><div class="icon">${ABILITY_ICON[key]}</div><div><h4>${a.name}</h4><div class="meta">Abklingzeit ${a.cooldown} s</div></div></div>
-        <p class="desc">${a.desc}</p>${locked ? `<div class="req">🔒 Freigeschaltet ab Dorfstufe ${a.unlock}</div>` : ''}`;
+      card.innerHTML = `<div class="card-head"><div class="icon">${ABILITY_ICON[key]}</div><div><h4>${a.name}</h4><div class="meta">${tr('cooldown', { n: a.cooldown })}</div></div></div>
+        <p class="desc">${a.desc}</p>${locked ? `<div class="req">${tr('unlockedAt', { n: a.unlock })}</div>` : ''}`;
       ag.appendChild(card);
     });
   },
@@ -216,9 +218,9 @@ const UI = {
       card.className = 'card';
       card.innerHTML = `
         <div class="card-head"><div class="icon"></div>
-          <div><h4>${e.name}${e.boss ? ' <span style="color:#ff7a6a;font-size:12px">BOSS</span>' : ''}</h4></div></div>
+          <div><h4>${e.name}${e.boss ? ` <span style="color:#ff7a6a;font-size:12px">${tr('bossTag')}</span>` : ''}</h4></div></div>
         <p class="desc">${e.desc}</p>
-        <div class="statline"><span>Leben <b>${e.hp}</b></span><span>Tempo <b>${e.speed}</b></span><span>Rüstung <b>${Math.round(e.armor * 100)} %</b></span><span>Schaden am Dorf <b>${e.lives}</b></span></div>`;
+        <div class="statline"><span>${tr('statHp')} <b>${e.hp}</b></span><span>${tr('statRate')} <b>${e.speed}</b></span><span>${tr('statArmor')} <b>${tr('pct', { n: Math.round(e.armor * 100) })}</b></span><span>${tr('statVillageDmg')} <b>${e.lives}</b></span></div>`;
       card.querySelector('.icon').appendChild(makeIcon(ctx => drawEnemy(ctx, type, -Math.PI / 2, 0), 56, e.boss ? 0.8 : 1.4));
       grid.appendChild(card);
     });
@@ -267,7 +269,7 @@ const UI = {
     if (Save.upgradeLevel('uebung')) { circle(ctx, cx + 200, cy - 10, 9, '#f2e2b8', '#b3261e', 3); circle(ctx, cx + 200, cy - 10, 3, '#b3261e'); }
     ctx.fillStyle = '#000a'; ctx.fillRect(0, h - 28, w, 28);
     ctx.fillStyle = '#f1e4c6'; ctx.font = 'bold 15px "Alegreya Sans", sans-serif';
-    ctx.fillText(`Dein Dorf · Stufe ${dorf} · ${total} Ausbauten · ${fmt(Save.data.totalKills)} Römer besiegt`, 12, h - 9);
+    ctx.fillText(tr('villageLine', { lvl: dorf, n: total, kills: fmt(Save.data.totalKills) }), 12, h - 9);
   },
 
   // ---------------------------------------------------------
@@ -296,7 +298,7 @@ const UI = {
     this.showScreen('screen-game');
     this.lastTs = performance.now();
     this.raf = requestAnimationFrame(ts => this.loop(ts));
-    this.toast(`${LEVELS[i].name}: ${LEVELS[i].waves} Wellen. Platziere Krieger und starte die erste Welle!`);
+    this.toast(tr('missionStart', { name: LEVELS[i].name, n: LEVELS[i].waves }));
   },
 
   stopLoop() { cancelAnimationFrame(this.raf); this.raf = 0; },
@@ -327,10 +329,10 @@ const UI = {
     // Wellen-Knopf
     const wb = $('btn-wave');
     let label, disabled = false;
-    if (g.wave >= g.totalWaves) { label = 'Letzte Welle läuft'; disabled = true; }
-    else if (g.spawnQueue.length) { label = 'Römer marschieren …'; disabled = true; }
-    else if (g.waveRunning) label = `⚔️ Welle ${g.wave + 1} rufen (+Bonus)`;
-    else label = `⚔️ Welle ${g.wave + 1} starten`;
+    if (g.wave >= g.totalWaves) { label = tr('lastWaveRunning'); disabled = true; }
+    else if (g.spawnQueue.length) { label = tr('romansMarching'); disabled = true; }
+    else if (g.waveRunning) label = tr('callWave', { n: g.wave + 1 });
+    else label = tr('startWaveN', { n: g.wave + 1 });
     if (this.hudCache.waveLabel !== label) { this.hudCache.waveLabel = label; wb.textContent = label; }
     wb.disabled = disabled || g.over;
 
@@ -342,7 +344,7 @@ const UI = {
       wp.innerHTML = '';
       if (g.nextWaveInfo) {
         const head = document.createElement('div');
-        head.textContent = `Nächste Welle (${g.wave + 1}):`;
+        head.textContent = tr('nextWave', { n: g.wave + 1 });
         const list = document.createElement('div');
         list.className = 'wp-list';
         Object.entries(g.nextWaveInfo.summary).forEach(([type, n]) => {
@@ -354,7 +356,7 @@ const UI = {
           list.appendChild(item);
         });
         wp.append(head, list);
-      } else wp.textContent = 'Das ist die letzte Welle – halte durch!';
+      } else wp.textContent = tr('lastWave');
     }
 
     // Bauliste
@@ -375,7 +377,7 @@ const UI = {
       b.disabled = !ready;
       b.classList.toggle('ready', ready);
       b.querySelector('.cdfill').style.transform = `scaleX(${unlocked ? a.cd / total : 1})`;
-      const t = !unlocked ? '🔒' : a.active > 0 ? `aktiv ${Math.ceil(a.active)}s` : a.cd > 0 ? Math.ceil(a.cd) + 's' : '';
+      const t = !unlocked ? '🔒' : a.active > 0 ? tr('active', { n: Math.ceil(a.active) }) : a.cd > 0 ? Math.ceil(a.cd) + 's' : '';
       const ct = b.querySelector('.cdtext');
       if (ct.textContent !== t) ct.textContent = t;
     });
@@ -398,7 +400,7 @@ const UI = {
       b.innerHTML = `<span class="key">${idx + 1}</span>`;
       b.appendChild(makeIcon(ctx => drawTower(ctx, type, 0, -Math.PI / 2, 0, 1), 44));
       b.insertAdjacentHTML('beforeend', `<span class="bname">${def.name}</span>` +
-        (unlocked ? `<span class="bcost">🪙 ${g.buildCost(type)}</span>` : `<span class="lockmsg">🔒 Dorfstufe ${def.unlock}</span>`));
+        (unlocked ? `<span class="bcost">🪙 ${g.buildCost(type)}</span>` : `<span class="lockmsg">${tr('lockDorf', { n: def.unlock })}</span>`));
       b.onclick = () => this.selectBuild(type);
       list.appendChild(b);
     });
@@ -427,7 +429,7 @@ const UI = {
       const b = document.createElement('button');
       b.className = 'ability-btn';
       b.id = 'ab-' + k;
-      b.title = `Taste ${i === 0 ? 'Q' : 'W'}`;
+      b.title = tr('keyHint', { k: i === 0 ? 'Q' : 'W' });
       b.innerHTML = `<span class="ab-ico">${ABILITY_ICON[k]}</span><span><div class="ab-name">${a.name}</div><div class="ab-desc">${a.desc}</div></span><span class="cdfill"></span><span class="cdtext"></span>`;
       b.onclick = () => this.game && this.game.useAbility(k);
       list.appendChild(b);
@@ -447,10 +449,9 @@ const UI = {
         const def = TOWERS[g.buildType];
         panel.innerHTML = `<h3>${def.name}</h3><p class="hint">${def.desc}</p>
           <div class="statline" style="margin:8px 0">${this.towerStatsLine(g.buildType, 0)}</div>
-          <p class="hint">Klicke auf ein freies Feld, um ihn zu platzieren. <kbd>Shift</kbd>+Klick baut mehrere. <kbd>Esc</kbd> bricht ab.</p>`;
+          <p class="hint">${tr('buildHint')}</p>`;
       } else {
-        panel.innerHTML = `<h3>Befehle</h3><p class="hint">Wähle einen Krieger und klicke auf ein freies Feld. Klicke einen platzierten Krieger an, um ihn aufzurüsten oder zu entlassen.<br><br>
-          <kbd>1</kbd>–<kbd>6</kbd> Krieger · <kbd>Leertaste</kbd> Welle · <kbd>U</kbd> Aufrüsten · <kbd>Q</kbd>/<kbd>W</kbd> Fähigkeiten · <kbd>P</kbd> Pause · <kbd>F</kbd> Tempo</p>`;
+        panel.innerHTML = `<h3>${tr('commands')}</h3><p class="hint">${tr('commandsHint')}</p>`;
       }
     }
     // Knopfzustände aktualisieren
@@ -478,27 +479,27 @@ const UI = {
     };
     let rows = '';
     if (t.type === 'bard') {
-      rows += row('Bonus-Schaden', st.buff, nst && nst.buff, v => '+' + Math.round(v * 100) + ' %');
+      rows += row(tr('statBonusDmg'), st.buff, nst && nst.buff, v => '+' + tr('pct', { n: Math.round(v * 100) }));
     } else {
-      rows += row('Schaden', st.dmg, nst && nst.dmg, v => Math.round(v));
-      rows += row('Tempo', st.rate, nst && nst.rate, v => v.toFixed(2) + '/s');
+      rows += row(tr('statDmg'), st.dmg, nst && nst.dmg, v => Math.round(v));
+      rows += row(tr('statRate'), st.rate, nst && nst.rate, v => v.toFixed(2) + '/s');
     }
-    rows += row('Reichweite', st.range / TILE, nst && nst.range / TILE, v => v.toFixed(1));
-    if (st.splash) rows += row('Fläche', st.splash / TILE, nst && nst.splash / TILE, v => v.toFixed(1));
-    if (st.slow) rows += row('Verlangsamung', st.slow, nst && nst.slow, v => Math.round(v * 100) + ' %');
-    if (st.burn) rows += row('Brand', st.burn, nst && nst.burn, v => Math.round(v) + '/s');
-    if (t.buff) rows += `<tr><td>Barden-Bonus</td><td style="color:#d9a8ff">+${Math.round(t.buff * 100)} %</td></tr>`;
-    if (t.type !== 'bard') rows += `<tr><td>Besiegte Römer</td><td id="sel-kills">${t.kills}</td></tr>`;
+    rows += row(tr('statRange'), st.range / TILE, nst && nst.range / TILE, v => v.toFixed(1));
+    if (st.splash) rows += row(tr('statSplash'), st.splash / TILE, nst && nst.splash / TILE, v => v.toFixed(1));
+    if (st.slow) rows += row(tr('statSlow'), st.slow, nst && nst.slow, v => tr('pct', { n: Math.round(v * 100) }));
+    if (st.burn) rows += row(tr('statBurn'), st.burn, nst && nst.burn, v => Math.round(v) + '/s');
+    if (t.buff) rows += `<tr><td>${tr('statBardBonus')}</td><td style="color:#d9a8ff">+${tr('pct', { n: Math.round(t.buff * 100) })}</td></tr>`;
+    if (t.type !== 'bard') rows += `<tr><td>${tr('statKills')}</td><td id="sel-kills">${t.kills}</td></tr>`;
 
     const cost = g.upgradeCost(t);
-    const upLabel = chk.ok ? `⬆ Aufrüsten 🪙 ${cost}` : chk.reason;
+    const upLabel = chk.ok ? tr('upgrade', { cost }) : chk.reason;
     panel.innerHTML = `
-      <div class="sel-head"><div class="sel-ico"></div><div><h3>${def.name}</h3><div class="sel-level">Stufe ${t.level + 1} / ${def.levels.length}</div></div></div>
+      <div class="sel-head"><div class="sel-ico"></div><div><h3>${def.name}</h3><div class="sel-level">${tr('towerLevel', { a: t.level + 1, b: def.levels.length })}</div></div></div>
       <table>${rows}</table>
-      ${t.type !== 'bard' ? `<div class="modes">${Object.entries(MODE_LABELS).map(([m, l]) => `<button data-mode="${m}" class="${t.mode === m ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}
+      ${t.type !== 'bard' ? `<div class="modes">${Object.entries(MODE_KEYS).map(([m, l]) => `<button data-mode="${m}" class="${t.mode === m ? 'on' : ''}">${tr(l)}</button>`).join('')}</div>` : ''}
       <div class="sel-actions">
         <button class="btn primary" id="sel-up">${upLabel}</button>
-        <button class="btn red" id="sel-sell">Entlassen +${g.sellValue(t)}</button>
+        <button class="btn red" id="sel-sell">${tr('dismiss', { v: g.sellValue(t) })}</button>
       </div>`;
     panel.querySelector('.sel-ico').appendChild(makeIcon(ctx => drawTower(ctx, t.type, t.level, -Math.PI / 2, 0, 1), 44));
     panel.querySelectorAll('.modes button').forEach(b => (b.onclick = () => { t.mode = b.dataset.mode; this.renderSelection(true); }));
@@ -542,7 +543,7 @@ const UI = {
     if (g.over) return this.backToHub();
     const wasPaused = g.paused;
     g.paused = true;
-    this.confirm('Mission abbrechen?', `Du behältst die bisher gesammelte Beute (✨ ${fmt(g.earnedXp)} EP, 💰 ${fmt(g.earnedCoins)} Münzen), erhältst aber keine Siegesprämie.`, () => {
+    this.confirm(tr('leaveTitle'), tr('leaveText', { xp: fmt(g.earnedXp), coins: fmt(g.earnedCoins) }), () => {
       g.over = true;
       this.applyRewards({ victory: false, stars: 0, kills: g.kills, xp: Math.round(g.earnedXp), coins: Math.floor(g.earnedCoins) });
       this.backToHub();
@@ -588,23 +589,23 @@ const UI = {
     const news = [...unlockedTowers, ...unlockedAb];
     const hasNext = r.victory && idx + 1 < LEVELS.length;
     this.showModal(`
-      <h2 class="${r.victory ? 'win' : 'lose'}">${r.victory ? 'Sieg!' : 'Niederlage!'}</h2>
+      <h2 class="${r.victory ? 'win' : 'lose'}">${r.victory ? tr('victory') : tr('defeat')}</h2>
       <p style="text-align:center">${r.victory
-        ? (idx === LEVELS.length - 1 ? 'Der Legatus ist geschlagen – Gallien bleibt frei!' : 'Die Römer ziehen sich zurück. Das Dorf feiert!')
-        : `Die Römer haben das Dorf in Welle ${r.wave} überrannt. Stärke dein Dorf und versuche es erneut!`}</p>
+        ? (idx === LEVELS.length - 1 ? tr('finalWin') : tr('win'))
+        : tr('lose', { n: r.wave })}</p>
       ${r.victory ? `<div class="bigstars">${stars}</div>` : ''}
       <div class="rewards">
-        <span>Besiegte Römer</span><b>${r.kills}</b>
-        <span>✨ Erfahrung aus Kämpfen</span><b>+${fmt(r.xp)}</b>
-        <span>💰 Münzen aus Kämpfen</span><b>+${fmt(r.coins)}</b>
-        ${r.victory ? `<span>✨ Siegesprämie${info.first ? ' (Erstsieg ×2)' : ''}</span><b>+${info.bonusXp}</b>
-        <span>💰 Siegesprämie${info.first ? ' (Erstsieg ×2)' : ''}</span><b>+${info.bonusCoins}</b>` : ''}
+        <span>${tr('rwKills')}</span><b>${r.kills}</b>
+        <span>${tr('rwXp')}</span><b>+${fmt(r.xp)}</b>
+        <span>${tr('rwCoins')}</span><b>+${fmt(r.coins)}</b>
+        ${r.victory ? `<span>${tr('rwBonusXp')}${info.first ? tr('firstWin') : ''}</span><b>+${info.bonusXp}</b>
+        <span>${tr('rwBonusCoins')}${info.first ? tr('firstWin') : ''}</span><b>+${info.bonusCoins}</b>` : ''}
       </div>
-      ${info.after > info.before ? `<div class="levelup">🎉 Dorfstufe ${info.after} erreicht!${news.length ? '<br>Neu: ' + news.join(', ') : ''}</div>` : ''}
+      ${info.after > info.before ? `<div class="levelup">${tr('levelUp', { n: info.after })}${news.length ? '<br>' + tr('newUnlocks', { list: news.join(', ') }) : ''}</div>` : ''}
       <div class="actions">
-        <button class="btn" id="m-hub">🏠 Zum Dorf</button>
-        <button class="btn" id="m-retry">↻ Nochmal</button>
-        ${hasNext ? '<button class="btn primary" id="m-next">Nächster Feldzug →</button>' : ''}
+        <button class="btn" id="m-hub">${tr('toVillage')}</button>
+        <button class="btn" id="m-retry">${tr('retry')}</button>
+        ${hasNext ? `<button class="btn primary" id="m-next">${tr('nextCampaign')}</button>` : ''}
       </div>`);
     $('m-hub').onclick = () => this.backToHub();
     $('m-retry').onclick = () => { this.hideModal(); this.startMission(idx); };
@@ -619,25 +620,18 @@ const UI = {
 
   confirm(title, text, onYes, onNo) {
     this.showModal(`<h2>${title}</h2><p style="text-align:center">${text}</p>
-      <div class="actions"><button class="btn" id="c-no">Abbrechen</button><button class="btn red" id="c-yes">Ja</button></div>`);
+      <div class="actions"><button class="btn" id="c-no">${tr('cancel')}</button><button class="btn red" id="c-yes">${tr('yes')}</button></div>`);
     $('c-no').onclick = () => { this.hideModal(); onNo && onNo(); };
     $('c-yes').onclick = () => { this.hideModal(); onYes(); };
   },
 
   showHelp() {
     this.showModal(`
-      <h2>Gallische Wacht</h2>
-      <p>Die Legionen Roms marschieren auf dein Dorf zu. Stelle dich ihnen mit deinen tapfersten Kriegern entgegen!</p>
-      <ul>
-        <li><b>In der Mission</b> verdienst du 🪙 <b>Gold</b> für jeden besiegten Römer und jede abgewehrte Welle. Damit wirbst du Krieger an und rüstest sie auf.</li>
-        <li>Jeder besiegte Römer bringt außerdem ✨ <b>Erfahrung</b> und 💰 <b>Münzen</b> fürs Dorf – auch wenn du verlierst.</li>
-        <li>Erfahrung erhöht die <b>Dorfstufe</b>: Sie schaltet neue Krieger, Fähigkeiten und höhere Ausbaustufen frei.</li>
-        <li>Mit Münzen baust du das <b>Dorf</b> aus: mehr Schaden, Reichweite, Startgold, Leben …</li>
-        <li>Spätere Feldzüge sind hart – spiele frühere erneut, um dich <b>hochzupowern</b>.</li>
-        <li>Sterne gibt es für verlorene Leben: keine = ★★★, bis zur Hälfte = ★★.</li>
-      </ul>
-      <p><b>Tipp:</b> Testudo-Formationen sind fast immun gegen Pfeile – Druiden-Magie und Feuer helfen!</p>
-      <div class="actions"><button class="btn primary" id="h-ok">Zu den Waffen!</button></div>`);
+      <h2>${tr('title')}</h2>
+      <p>${tr('helpIntro')}</p>
+      <ul>${['help1', 'help2', 'help3', 'help4', 'help5', 'help6'].map(k => `<li>${tr(k)}</li>`).join('')}</ul>
+      <p>${tr('helpTip')}</p>
+      <div class="actions"><button class="btn primary" id="h-ok">${tr('helpOk')}</button></div>`);
     $('h-ok').onclick = () => this.hideModal();
   },
 
@@ -650,7 +644,7 @@ const UI = {
     this.toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
   },
   toast2(msg) {
-    this.showModal(`<p style="text-align:center;font-weight:700">${msg}</p><div class="actions"><button class="btn" id="t-ok">OK</button></div>`);
+    this.showModal(`<p style="text-align:center;font-weight:700">${msg}</p><div class="actions"><button class="btn" id="t-ok">${tr('ok')}</button></div>`);
     $('t-ok').onclick = () => this.hideModal();
   },
 };
